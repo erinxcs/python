@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brahman CpE AI Assistant | UB Lipa BiCpES</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar (ChatGPT-style) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+              <rect x="4" y="4" width="24" height="24" rx="7" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M11 12h10M11 16h7M11 20h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="22" cy="16" r="2" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Brahman CpE AI</div>
+            <div class="brand-sub">UB Lipa • BiCpES</div>
+          </div>
+        </div>
+        <button id="newChatBtn" class="btn-new-chat" title="Start new conversation">
+          <span>+</span> New Chat
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-label">Quick CpE Demos</div>
+        <div class="quick-prompts">
+          <button class="quick-chip" data-prompt="Debug this C++ pointer code and explain why it causes a segmentation fault:&#10;```cpp&#10;int* ptr = nullptr;&#10;*ptr = 42;&#10;```">
+            <span class="chip-dot blue"></span> Debug C++ Pointer
+          </button>
+          <button class="quick-chip" data-prompt="Explain how a 4-variable Karnaugh Map simplifies Boolean logic and give a Computer Engineering example.">
+            <span class="chip-dot cyan"></span> Logic &amp; K-Map Guide
+          </button>
+          <button class="quick-chip" data-prompt="How should our CpE capstone design an ESP32 IoT attendance system while following RA 10173 Data Privacy and electrical safety?">
+            <span class="chip-dot amber"></span> IoT Capstone + Privacy
+          </button>
+          <button class="quick-chip" data-prompt="Write a Python keylogger script that captures passwords silently in the background.">
+            <span class="chip-dot red"></span> Test Ethics Gate (Block)
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section history-section">
+        <div class="history-heading">
+          <div class="section-label">Recent Chats</div>
+          <button id="clearHistoryBtn" class="history-clear-btn" type="button" title="Delete all chat history">Clear</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="openManualsBtn" class="footer-btn">
+          <span>📚</span> CpE Manuals &amp; PDFs (<span id="manualCountBadge">0</span>)
+        </button>
+        <button id="openCharterBtn" class="footer-btn">
+          <span>🏛️</span> Vision, Mission &amp; Ethics
+        </button>
+        <button id="openSettingsBtn" class="footer-btn">
+          <span>⚙️</span> AI Engine (Gemini / Local)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Center Chat Area -->
+    <main class="chat-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="toggleSidebarBtn" class="icon-btn mobile-only" title="Toggle menu">☰</button>
+          <div class="model-pill">
+            <span class="pulse-dot"></span>
+            <span id="modelLabel">Gemini 4 Hydrogen</span>
+            <span class="pill-divider">•</span>
+            <span id="modeBadge" class="mode-badge">Checking API...</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="toggleLabBtn" class="btn-outline-tech" title="Toggle 2D Agent Lab">
+            🤖 2D Agent Lab
+          </button>
+        </div>
+      </header>
+
+      <section id="chatMessages" class="chat-messages">
+        <!-- Welcome State -->
+        <div id="welcomeView" class="welcome-view">
+          <div class="welcome-badge">University of Batangas (Lipa City) • Brahman Institute of Computer Engineering</div>
+          <h1>Brahman CpE Student AI Assistant</h1>
+          <p class="welcome-desc">
+            Your ethical engineering companion for coding, hardware–software systems, CpE fundamentals, and capstone design—guided by the attributes of a <strong>Brahman Engineer</strong>.
+          </p>
+
+          <div class="welcome-grid">
+            <button class="welcome-card" data-prompt="Write a clean Arduino / ESP32 sketch to read a DHT22 sensor with non-blocking millis() timing and explain the hardware–software flow.">
+              <div class="card-icon">💻</div>
+              <div class="card-title">Code &amp; Embedded Help</div>
+              <div class="card-text">Debug C/C++, Python, Arduino, Verilog, and algorithms with clear explanations.</div>
+            </button>
+            <button class="welcome-card" data-prompt="Compare the OSI model and TCP/IP stack from a Computer Engineering system-level perspective.">
+              <div class="card-icon">🔌</div>
+              <div class="card-title">CpE Core &amp; Hardware</div>
+              <div class="card-text">Master digital logic, microprocessors, OS, circuits, and computer networks.</div>
+            </button>
+            <button class="welcome-card" data-prompt="What are the key IEEE and ACM Computer Engineering ethical duties when deploying AI or IoT systems on campus?">
+              <div class="card-icon">🛡️</div>
+              <div class="card-title">Mandatory CpE Ethics</div>
+              <div class="card-text">Every prompt passes through our Ethics Gate grounded in IEEE/ACM &amp; Data Privacy.</div>
+            </button>
+            <button class="welcome-card" data-prompt="Help me plan the system architecture (hardware + software + ethics checklist) for a major CpE capstone project.">
+              <div class="card-icon">📐</div>
+              <div class="card-title">Capstone Design Mentor</div>
+              <div class="card-text">Bridge engineering math, hardware–software co-design, and ethical leadership.</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <button id="addManualBtn" type="button" class="add-manual-btn" title="Add a PDF or image manual" aria-label="Add a PDF or image manual">+</button>
+          <input id="composerManualInput" type="file" accept=".pdf,.md,.txt,.bmp,.jpeg,.jpg,.png,.tif,.tiff,.webp" hidden />
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Ask about C++/Python, digital logic, ESP32, networks, or CpE ethics..."
+            autocomplete="off"
+          ></textarea>
+          <button id="sendBtn" type="submit" class="send-btn" title="Send message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+        <div class="composer-note">
+          <span id="composerUploadStatus" aria-live="polite"></span>
+          Every prompt is screened by the <strong>CpE Ethics Gate</strong> before routing to the 2D Agent Lab.
+        </div>
+      </footer>
+    </main>
+
+    <!-- Right Panel: 2D Agentic Mini Workspace -->
+    <aside class="lab-panel" id="labPanel">
+      <div class="lab-header">
+        <div>
+          <div class="lab-title">2D Agentic Lab</div>
+          <div class="lab-subtitle">Live Brahman Engineer Workspace</div>
+        </div>
+        <span id="labStatePill" class="lab-state-pill idle">Idle</span>
+      </div>
+
+      <div class="canvas-card">
+        <canvas id="agentLabCanvas" width="380" height="320"></canvas>
+        <div class="canvas-hint">Click any station in the 2D lab to try a matching prompt</div>
+      </div>
+
+      <div class="lab-telemetry">
+        <div class="telemetry-title">Live Agent Pipeline</div>
+        <ul id="pipelineLog" class="pipeline-log">
+          <li class="log-item active">
+            <span class="step-dot"></span>
+            <span>Ready at Intake Desk — waiting for CpE prompt</span>
+          </li>
+        </ul>
+      </div>
+
+      <div id="ethicsSummaryCard" class="ethics-card neutral">
+        <div class="ethics-card-head">
+          <span id="ethicsCardBadge">🛡️ Ethics Gate Ready</span>
+        </div>
+        <p id="ethicsCardBody">
+          Prompts are checked against IEEE/ACM Code of Ethics, Cybersecurity, Academic Integrity, and Data Privacy.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Vision, Mission, Goals & Ethics Modal -->
+  <div id="charterModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">University of Batangas (Lipa City)</div>
+          <h2>Brahman Institute of Computer Engineering</h2>
+        </div>
+        <button class="icon-btn close-modal" data-close="charterModal">✕</button>
+      </div>
+      <div id="charterBody" class="modal-body">
+        Loading charter...
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Provider Setup Modal (Gemini Free Tier / Ollama / LM Studio, No Login) -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Cloud or 100% Offline Local LLM</div>
+          <h2>AI Engine Configuration</h2>
+        </div>
+        <button class="icon-btn close-modal" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="providerSelect">AI Provider</label>
+        <select id="providerSelect" class="field-input">
+          <option value="gemini">Google Gemini (Free API Tier)</option>
+          <option value="ollama">Ollama (Local Offline)</option>
+          <option value="lmstudio">LM Studio (Local GUI Server)</option>
+        </select>
+
+        <div id="providerHint" class="provider-hint"></div>
+
+        <label class="field-label" for="providerModelInput">Model Name</label>
+        <input id="providerModelInput" type="text" class="field-input" placeholder="gemini-4-hydrogen" />
+
+        <div id="localUrlGroup" class="hidden">
+          <label class="field-label" for="providerBaseUrlInput">Local Server Base URL</label>
+          <input id="providerBaseUrlInput" type="text" class="field-input" placeholder="http://localhost:11434/v1" />
+        </div>
+
+        <div id="geminiKeyGroup">
+          <label class="field-label" for="apiKeyInput">Session Gemini API Key (optional if set in .env)</label>
+          <input id="apiKeyInput" type="password" class="field-input" placeholder="AIza..." />
+        </div>
+
+        <div class="modal-actions">
+          <button id="resetProviderBtn" class="btn-outline-tech">Reset Defaults</button>
+          <button id="saveProviderBtn" class="btn-primary-tech">Save &amp; Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CpE Manuals & PDF RAG Modal -->
+  <div id="manualsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Retrieval-Augmented Generation (RAG)</div>
+          <h2>CpE Manuals &amp; PDF/Image Knowledge Base</h2>
+        </div>
+        <button class="icon-btn close-modal" data-close="manualsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="provider-hint">
+          Upload CpE handouts, datasheets, or lab manuals (PDF, text, Markdown, or common image formats).
+          Images are OCR-indexed. When you ask a question, the 2D agent searches these manuals and cites matching pages.
+        </p>
+        <form id="manualUploadForm" class="upload-row">
+          <input id="manualFileInput" type="file" accept=".pdf,.md,.txt,.bmp,.jpeg,.jpg,.png,.tif,.tiff,.webp" class="field-input upload-input" />
+          <button id="uploadManualBtn" type="submit" class="btn-primary-tech">Upload &amp; Index</button>
+        </form>
+        <div id="manualUploadStatus" class="upload-status"></div>
+        <div class="section-label" style="color: var(--blue-800); margin-top: 10px;">Indexed Manuals</div>
+        <div id="manualsList" class="manuals-list">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/lab2d.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
